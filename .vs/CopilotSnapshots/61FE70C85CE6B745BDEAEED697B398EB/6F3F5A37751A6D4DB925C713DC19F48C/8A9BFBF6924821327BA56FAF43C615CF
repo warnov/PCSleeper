@@ -1,0 +1,194 @@
+﻿using System.Diagnostics;
+using System.Runtime.InteropServices;
+
+namespace PCSleeper.WinForms
+{
+    public partial class FrmMain : Form
+    {
+        [DllImport("powrprof.dll", SetLastError = true)]
+        static extern bool SetSuspendState(bool hibernate, bool forceCritical, bool disableWakeEvent);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        static extern bool ExitWindowsEx(uint uFlags, uint dwReason);
+
+        private const uint EWX_SHUTDOWN = 0x00000001;
+        private const uint EWX_REBOOT = 0x00000002;
+        private const uint EWX_FORCE = 0x00000004;
+
+        private System.Windows.Forms.Timer sleepTimer;
+        private DateTime? scheduledTime;
+        private PowerAction selectedAction = PowerAction.None;
+
+        private enum PowerAction
+        {
+            None,
+            Hibernate,
+            Sleep,
+            Restart,
+            TurnOff
+        }
+
+        public FrmMain()
+        {
+            InitializeComponent();
+            InitializeTimer();
+            ConfigureSystemTray();
+        }
+
+        private void InitializeTimer()
+        {
+            sleepTimer = new System.Windows.Forms.Timer();
+            sleepTimer.Interval = 1000;
+            sleepTimer.Tick += SleepTimer_Tick;
+        }
+
+        private void ConfigureSystemTray()
+        {
+            this.ShowInTaskbar = false;
+            this.FormClosing += FrmMain_FormClosing;
+        }
+
+        private void FrmMain_FormClosing(object? sender, FormClosingEventArgs e)
+        {
+            if (e.CloseReason == CloseReason.UserClosing)
+            {
+                e.Cancel = true;
+                this.Hide();
+            }
+        }
+
+        private void SleepTimer_Tick(object? sender, EventArgs e)
+        {
+            if (scheduledTime.HasValue && DateTime.Now >= scheduledTime.Value)
+            {
+                sleepTimer.Stop();
+                ExecutePowerAction();
+            }
+        }
+
+        private void ExecutePowerAction()
+        {
+            try
+            {
+                switch (selectedAction)
+                {
+                    case PowerAction.Hibernate:
+                        SetSuspendState(true, false, false);
+                        break;
+                    case PowerAction.Sleep:
+                        SetSuspendState(false, false, false);
+                        break;
+                    case PowerAction.Restart:
+                        Process.Start("shutdown", "/r /t 0");
+                        break;
+                    case PowerAction.TurnOff:
+                        Process.Start("shutdown", "/s /t 0");
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error executing action: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnHibernate_Click(object sender, EventArgs e)
+        {
+            SelectAction(PowerAction.Hibernate, btnHibernate);
+        }
+
+        private void btnSleep_Click(object sender, EventArgs e)
+        {
+            SelectAction(PowerAction.Sleep, btnSleep);
+        }
+
+        private void btnRestart_Click(object sender, EventArgs e)
+        {
+            SelectAction(PowerAction.Restart, btnRestart);
+        }
+
+        private void btnTurnOff_Click(object sender, EventArgs e)
+        {
+            SelectAction(PowerAction.TurnOff, btnTurnOff);
+        }
+
+        private void SelectAction(PowerAction action, Button selectedButton)
+        {
+            selectedAction = action;
+            btnHibernate.FlatAppearance.BorderSize = 1;
+            btnSleep.FlatAppearance.BorderSize = 1;
+            btnRestart.FlatAppearance.BorderSize = 1;
+            btnTurnOff.FlatAppearance.BorderSize = 1;
+            selectedButton.FlatAppearance.BorderSize = 3;
+            UpdateTimerState();
+        }
+
+        private void btnClearActions_Click(object sender, EventArgs e)
+        {
+            selectedAction = PowerAction.None;
+            btnHibernate.FlatAppearance.BorderSize = 1;
+            btnSleep.FlatAppearance.BorderSize = 1;
+            btnRestart.FlatAppearance.BorderSize = 1;
+            btnTurnOff.FlatAppearance.BorderSize = 1;
+            UpdateTimerState();
+        }
+
+        private void btnClearTime_Click(object sender, EventArgs e)
+        {
+            numHours.Value = 0;
+            numMinutes.Value = 0;
+            UpdateTimerState();
+        }
+
+        private void numHours_ValueChanged(object sender, EventArgs e)
+        {
+            UpdateTimerState();
+        }
+
+        private void numMinutes_ValueChanged(object sender, EventArgs e)
+        {
+            UpdateTimerState();
+        }
+
+        private void UpdateTimerState()
+        {
+            int hours = (int)numHours.Value;
+            int minutes = (int)numMinutes.Value;
+
+            if ((hours > 0 || minutes > 0) && selectedAction != PowerAction.None)
+            {
+                scheduledTime = DateTime.Now.AddHours(hours).AddMinutes(minutes);
+                sleepTimer.Start();
+                notifyIcon.ShowBalloonTip(3000, "PCSleeper", 
+                    $"Scheduled {selectedAction} at {scheduledTime.Value:HH:mm:ss}", 
+                    ToolTipIcon.Info);
+            }
+            else
+            {
+                sleepTimer.Stop();
+                scheduledTime = null;
+            }
+        }
+
+        private void notifyIcon_DoubleClick(object sender, EventArgs e)
+        {
+            this.Show();
+            this.WindowState = FormWindowState.Normal;
+            this.BringToFront();
+        }
+
+        private void exitToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            sleepTimer.Stop();
+            notifyIcon.Visible = false;
+            Application.Exit();
+        }
+
+        private void showToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            this.Show();
+            this.WindowState = FormWindowState.Normal;
+            this.BringToFront();
+        }
+    }
+}

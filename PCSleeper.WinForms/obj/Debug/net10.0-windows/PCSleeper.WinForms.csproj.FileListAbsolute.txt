@@ -1,0 +1,16 @@
+D:\src\PCSleeper\PCSleeper.WinForms\bin\Debug\net10.0-windows\PCSleeper.WinForms.exe
+D:\src\PCSleeper\PCSleeper.WinForms\bin\Debug\net10.0-windows\PCSleeper.WinForms.deps.json
+D:\src\PCSleeper\PCSleeper.WinForms\bin\Debug\net10.0-windows\PCSleeper.WinForms.runtimeconfig.json
+D:\src\PCSleeper\PCSleeper.WinForms\bin\Debug\net10.0-windows\PCSleeper.WinForms.dll
+D:\src\PCSleeper\PCSleeper.WinForms\bin\Debug\net10.0-windows\PCSleeper.WinForms.pdb
+D:\src\PCSleeper\PCSleeper.WinForms\obj\Debug\net10.0-windows\PCSleeper.WinForms.FrmMain.resources
+D:\src\PCSleeper\PCSleeper.WinForms\obj\Debug\net10.0-windows\PCSleeper.WinForms.csproj.GenerateResource.cache
+D:\src\PCSleeper\PCSleeper.WinForms\obj\Debug\net10.0-windows\PCSleeper.WinForms.GeneratedMSBuildEditorConfig.editorconfig
+D:\src\PCSleeper\PCSleeper.WinForms\obj\Debug\net10.0-windows\PCSleeper.WinForms.AssemblyInfoInputs.cache
+D:\src\PCSleeper\PCSleeper.WinForms\obj\Debug\net10.0-windows\PCSleeper.WinForms.AssemblyInfo.cs
+D:\src\PCSleeper\PCSleeper.WinForms\obj\Debug\net10.0-windows\PCSleeper.WinForms.csproj.CoreCompileInputs.cache
+D:\src\PCSleeper\PCSleeper.WinForms\obj\Debug\net10.0-windows\PCSleeper.WinForms.dll
+D:\src\PCSleeper\PCSleeper.WinForms\obj\Debug\net10.0-windows\refint\PCSleeper.WinForms.dll
+D:\src\PCSleeper\PCSleeper.WinForms\obj\Debug\net10.0-windows\PCSleeper.WinForms.pdb
+D:\src\PCSleeper\PCSleeper.WinForms\obj\Debug\net10.0-windows\PCSleeper.WinForms.genruntimeconfig.cache
+D:\src\PCSleeper\PCSleeper.WinForms\obj\Debug\net10.0-windows\ref\PCSleeper.WinForms.dll
