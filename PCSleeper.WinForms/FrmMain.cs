@@ -5,7 +5,7 @@ namespace PCSleeper.WinForms
 {
     public partial class FrmMain : Form
     {
-        private System.Windows.Forms.Timer countdownTimer;
+        private readonly System.Windows.Forms.Timer countdownTimer;
         private int totalSeconds = 0;
         private int remainingSeconds = 0;
         private string currentAction = string.Empty;
@@ -13,6 +13,7 @@ namespace PCSleeper.WinForms
         public FrmMain()
         {
             InitializeComponent();
+            countdownTimer = new System.Windows.Forms.Timer();
             InitializeTimer();
             ConfigureSystemTray();
             UpdateStatusLabel();
@@ -20,7 +21,6 @@ namespace PCSleeper.WinForms
 
         private void InitializeTimer()
         {
-            countdownTimer = new System.Windows.Forms.Timer();
             countdownTimer.Interval = 1000; // 1 second
             countdownTimer.Tick += CountdownTimer_Tick;
         }
@@ -39,7 +39,7 @@ namespace PCSleeper.WinForms
             }
         }
 
-        private void FrmMain_Resize(object sender, EventArgs e)
+        private void FrmMain_Resize(object? sender, EventArgs e)
         {
             if (this.WindowState == FormWindowState.Minimized)
             {
@@ -49,7 +49,7 @@ namespace PCSleeper.WinForms
             }
         }
 
-        private void CountdownTimer_Tick(object sender, EventArgs e)
+        private void CountdownTimer_Tick(object? sender, EventArgs e)
         {
             if (remainingSeconds > 0)
             {
